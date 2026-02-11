@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Surprise ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;}
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#ff758c,#ff7eb3);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+.container{
+    background:white;
+    width:90%;
+    max-width:430px;
+    padding:20px;
+    border-radius:22px;
+    text-align:center;
+    box-shadow:0 25px 50px rgba(0,0,0,.25);
+    position:relative;
+    z-index:2;
+}
+h2{color:#ff3e6c;}
+p{
+    color:#444;
+    font-size:15px;
+    line-height:1.6;
+}
+img{
+    width:100%;
+    border-radius:16px;
+    margin-top:10px;
+    cursor:pointer;
+}
+.buttons{margin-top:15px;}
+button{
+    padding:12px 24px;
+    font-size:16px;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    margin:8px;
+}
+#yes{background:#ff3e6c;color:white;}
+#no{background:#ddd;position:relative;}
+.hidden{display:none;}
+
+.heart{
+    position:fixed;
+    color:#ff3e6c;
+    font-size:18px;
+    animation:float 5s linear forwards;
+    z-index:1;
+}
+@keyframes float{
+    from{transform:translateY(0);opacity:1;}
+    to{transform:translateY(-120vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <img id="image">
+    <div class="buttons hidden" id="buttons">
+        <button id="yes">YES ❤️</button>
+        <button id="no">NO 💔</button>
+    </div>
+</div>
+
+<!-- 🎵 Romantic Music -->
+<audio id="romanticMusic" loop>
+    <source src="https://docs.google.com/uc?export=download&id=1tN5VFWuUOqCn9aErbvWYXejN7jGXyiDc" type="audio/mpeg">
+</audio>
+
+<!-- 🥳 Party Music -->
+<audio id="partyMusic" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const pages = [
+{
+title:"Rose Day 🌹",
+text:`Aaj Rose Day hai… 🌹  
+Tumhari smile ke aage rose bhi insecure ho jaata hai 😌  
+Sach kahu toh rose sirf bahana hai,  
+asal gift toh mera dil hai jo already tumhara ho chuka ❤️`,
+img:"https://lh3.googleusercontent.com/d/1jCZNZzrxXUwgAIwtXaw2xpy8noeI7UU6"
+},
+{
+title:"Propose Day 💍",
+text:`Aaj Propose Day hai 💍  
+Official propose nahi kar raha,  
+kyunki dil toh already committed hai 🥹  
+Bas jawab ka wait hai… hope positive ho 😏❤️`,
+img:"https://lh3.googleusercontent.com/d/1s4rdIs3dd0U6JJthME9YerwGRChCMDUM"
+},
+{
+title:"Chocolate Day 🍫",
+text:`Chocolate sweet hoti hai 🍫  
+Par tumhari baaton ke saamne sab fail 😌  
+Ek tum, ek chocolate,  
+Aur zindagi full meethi ❤️`,
+img:"https://lh3.googleusercontent.com/d/1E9HkLWGfCXLOymolXarExF3Wq7OaohJc"
+},
+{
+title:"Teddy Day 🧸",
+text:`Teddy cute hota hai 🧸  
+Par tum toh unlimited cute ho 😏  
+Gussa bhi cute, smile bhi cute…  
+Unfair advantage hai tumhara 😂❤️`,
+img:"https://lh3.googleusercontent.com/d/18R7uWls-K6NURxvW12pjLhL164X-hNRD"
+},
+{
+title:"Promise Day 🤞",
+text:`Promise karta hoon 🤞  
+Tumhari smile ki warranty lifetime hogi 😌  
+Thoda drama chalega,  
+Par saath hamesha strong ❤️`,
+img:"https://lh3.googleusercontent.com/d/1UutbLHvLyPTkowKkI-itOS_Gc6XhqRxo"
+},
+{
+title:"Hug Day 🤗",
+text:`Ek hug jisme duniya mute ho jaaye 🤗  
+Side effects:  
+Attachment, repeat hugs,  
+Aur mujhe chhodne ka mann bilkul nahi ❤️`,
+img:"https://lh3.googleusercontent.com/d/16AOnOSwdRhJ2hHi9n0G6aSLedn8kiUmg"
+},
+{
+title:"Kiss Day 😘",
+text:`Zyada bolunga toh censorship lag jaayegi 😘  
+Bas itna samajh lo…  
+Practical zyada powerful hota hai 😏❤️`,
+img:"https://lh3.googleusercontent.com/d/1VjvE38Mde5n1NXJtXBGRYwzs_6oHjLV0"
+},
+{
+title:"Will you be my Valentine? ❤️",
+text:`Seedha sawaal ❤️  
+Zyada option nahi, zyada drama nahi 😌  
+Dil ready hai…  
+Bas tumhara YES chahiye 💕`,
+img:"https://lh3.googleusercontent.com/d/1tPQby3HGGTXb8sxcn2lM4X06WKbm-hrT",
+buttons:true
+}
+];
+
+const noTexts=[
+"Arre soch lo yaar 😭",
+"Itna bhaav mat khao 😌",
+"NO button sirf style ke liye hai 😂",
+"Dil toot raha hai idhar 💔",
+"Last warning… YES better hai 🥺"
+];
+
+let index=0,noCount=0,musicStarted=false;
+
+const title=document.getElementById("title");
+const text=document.getElementById("text");
+const image=document.getElementById("image");
+const buttons=document.getElementById("buttons");
+const yesBtn=document.getElementById("yes");
+const noBtn=document.getElementById("no");
+
+const romanticMusic=document.getElementById("romanticMusic");
+const partyMusic=document.getElementById("partyMusic");
+
+function startRomantic(){
+ if(!musicStarted){
+  romanticMusic.volume=0.6;
+  romanticMusic.play().catch(()=>{});
+  musicStarted=true;
+ }
+}
+
+function loadPage(){
+ title.innerText=pages[index].title;
+ text.innerText=pages[index].text;
+ image.src=pages[index].img;
+ buttons.classList.toggle("hidden",!pages[index].buttons);
+}
+
+image.onclick=()=>{
+ startRomantic();
+ if(index<pages.length-1){
+  index++;
+  loadPage();
+ }
+};
+
+noBtn.onclick=()=>{
+ startRomantic();
+ noCount++;
+ text.innerText=noTexts[noCount % noTexts.length];
+ noBtn.style.transform=`translate(${Math.random()*200-100}px,${Math.random()*200-100}px)`;
+ image.src="https://lh3.googleusercontent.com/d/1crRrO88dPaERPcKGnd1MfEYbE2Y3wGvH";
+};
+
+yesBtn.onclick=()=>{
+ romanticMusic.pause();
+ romanticMusic.currentTime=0;
+
+ partyMusic.volume=0.9;
+ partyMusic.play().catch(()=>{});
+
+ title.innerText="Yaaaay 💃❤️";
+ text.innerText=`Mujhe pata tha tum YES hi bologi 😌❤️  
+Ab officially tum meri Valentine ho…  
+Aur ab PARTY MODE ON 🥳🔥`;
+ image.src="https://lh3.googleusercontent.com/d/1H-HDLIZjvDsSDsyU1PI9bPOcl5mO63Sl";
+ buttons.classList.add("hidden");
+};
+
+setInterval(()=>{
+ const h=document.createElement("div");
+ h.className="heart";
+ h.innerText="❤️";
+ h.style.left=Math.random()*100+"vw";
+ h.style.bottom="0";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),5000);
+},350);
+
+loadPage();
+</script>
+
+</body>
+</html>
